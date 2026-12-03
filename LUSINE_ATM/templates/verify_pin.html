@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Verify PIN | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box fly" data-from="down">
+
+    <div class="brand">
+        <div class="brand-icon">🔐</div>
+        <h1>PIN VERIFICATION</h1>
+        <p>SECURITY AUTHENTICATION</p>
+    </div>
+
+    <div class="transaction-info">
+        <div class="transaction-info-icon">🛡️</div>
+        <div>
+            <h3>{{ operation_label }}</h3>
+            <p>Enter your 4-digit ATM PIN to continue.</p>
+        </div>
+    </div>
+
+    <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="pin">Enter ATM PIN</label>
+            <input type="password" id="pin" name="pin" class="pin-input"
+                   placeholder="••••" maxlength="4" minlength="4"
+                   pattern="[0-9]{4}" inputmode="numeric" autocomplete="off" autofocus required>
+        </div>
+
+        <div class="keypad">
+            {% for k in ['1','2','3','4','5','6','7','8','9'] %}
+                <button type="button" class="key-button" data-key="{{ k }}">{{ k }}</button>
+            {% endfor %}
+            <button type="button" class="key-button" data-key="clear">CLEAR</button>
+            <button type="button" class="key-button" data-key="0">0</button>
+            <button type="button" class="key-button" data-key="back">⌫</button>
+        </div>
+
+        <button type="submit" class="primary-btn">VERIFY PIN →</button>
+    </form>
+
+    <a href="{{ url_for('dashboard') }}" class="secondary-btn back-btn">{{ t.cancel|upper }}</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/atm.js') }}"></script>
+{% endblock %}

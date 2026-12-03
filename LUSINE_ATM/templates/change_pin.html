@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Change PIN | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box fly" data-from="up">
+
+    <div class="brand">
+        <div class="brand-icon">🔐</div>
+        <h1>CHANGE ATM PIN</h1>
+        <p>UPDATE YOUR SECURITY CREDENTIALS</p>
+    </div>
+
+    <div class="transaction-info">
+        <div class="transaction-info-icon">🛡️</div>
+        <div>
+            <h3>PIN Security</h3>
+            <p>Choose a new 4-digit PIN for your account.</p>
+        </div>
+    </div>
+
+    <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="old_pin">Current PIN</label>
+            <input type="password" id="old_pin" name="old_pin" placeholder="Enter current PIN" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" required>
+        </div>
+        <div class="form-group">
+            <label for="new_pin">New PIN</label>
+            <input type="password" id="new_pin" name="new_pin" placeholder="Enter new 4-digit PIN" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" required>
+        </div>
+        <div class="form-group">
+            <label for="confirm_pin">Confirm New PIN</label>
+            <input type="password" id="confirm_pin" name="confirm_pin" placeholder="Re-enter new PIN" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" required>
+        </div>
+
+        <button type="submit" class="primary-btn">UPDATE PIN →</button>
+    </form>
+
+    <a href="{{ url_for('dashboard') }}" class="secondary-btn back-btn">← Back to Dashboard</a>
+</div>
+{% endblock %}

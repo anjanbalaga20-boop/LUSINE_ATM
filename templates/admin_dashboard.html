@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | LUSINE ATM{% endblock %}
+
+{# ---------- reusable table of customers with ALL details ---------- #}
+{% macro customer_table(rows, table_id, show_balance=True) %}
+<div class="table-wrapper admin-fit">
+    <table id="{{ table_id }}" class="fit-table">
+        <thead>
+            <tr>
+                <th>#</th><th>Customer Name</th><th>Gender</th><th>Email</th><th>Mobile</th>
+                <th>Address</th><th>Account No.</th><th>Card No.</th><th>Status</th>
+                {% if show_balance %}<th class="num">Balance</th>{% endif %}<th>Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in rows %}
+            <tr>
+                <td class="serial" data-label="#">{{ loop.index }}</td>
+                <td class="name" data-label="Name">{{ c.full_name|upper }}</td>
+                <td data-label="Gender"><span class="gender-badge {{ 'f' if (c.gender or '')|upper == 'FEMALE' else 'm' if (c.gender or '')|upper == 'MALE' else '' }}">{% if (c.gender or '')|upper == 'FEMALE' %}♀ FEMALE{% elif (c.gender or '')|upper == 'MALE' %}♂ MALE{% else %}—{% endif %}</span></td>
+                <td data-label="Email">{{ c.email }}</td>
+                <td class="mono" data-label="Mobile">{{ c.mobile }}</td>
+                <td class="addr" data-label="Address"><div class="addr-scroll" tabindex="0">{{ c.address or '—' }}</div></td>
+                <td class="mono" data-label="Account No.">{{ c.account_number }}</td>
+                <td class="mono" data-label="Card No.">{{ c.card_number }}</td>
+                <td data-label="Status"><span class="status-badge {{ 'active' if c.account_status == 'ACTIVE' else 'failed' if c.account_status == 'SUSPENDED' else 'logout' if c.account_status == 'INACTIVE' else 'pending' }}">{{ c.account_status }}</span></td>
+                {% if show_balance %}
+                <td class="num" data-label="Balance">
+                    {% if (c.balance or 0)|float > 0 %}<span class="amount-credit">₹{{ '{:,.2f}'.format(c.balance|float) }}</span>
+                    {% else %}<span class="status-badge failed">₹0.00</span>{% endif %}
+                </td>
+                {% endif %}
+                <td data-label="Joined">{{ c.created_at|fdate }}</td>
+            </tr>
+            {% else %}
+            <tr class="empty-row"><td colspan="11">No records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="admin-dashboard">
+
+    <div class="dashboard-welcome admin-welcome">
+        <span class="welcome-label fly" data-from="left">ADMIN CONTROL PANEL</span>
+        <h2 class="fly" data-from="left" style="--d:120ms">Welcome to <em>LUSINE ATM Admin</em> 🛡️</h2>
+        <p class="fly" data-from="down" style="--d:240ms">Click any card below to see the full details table.</p>
+    </div>
+
+    <!-- Click a number -> its details table opens below -->
+    <div class="stats-grid tabs" data-fly-auto>
+        <button type="button" class="stat-card" data-tab="all">
+            <div class="menu-icon">👥</div><p>Total Customers</p><h2 data-count="{{ total_users }}">{{ total_users }}</h2><div class="stat-hint">VIEW LIST ↓</div>
+        </button>
+        <button type="button" class="stat-card" data-tab="active">
+            <div class="menu-icon">💳</div><p>Active Accounts</p><h2 data-count="{{ active_accounts }}">{{ active_accounts }}</h2><div class="stat-hint">VIEW LIST ↓</div>
+        </button>
+        <button type="button" class="stat-card" data-tab="pending">
+            <div class="menu-icon">⏳</div><p>Pending Accounts</p><h2 data-count="{{ pending_accounts }}">{{ pending_accounts }}</h2><div class="stat-hint">VIEW LIST ↓</div>
+        </button>
+        <button type="button" class="stat-card" data-tab="logins">
+            <div class="menu-icon">🔐</div><p>Successful Logins</p><h2 data-count="{{ total_logins }}">{{ total_logins }}</h2><div class="stat-hint">VIEW LIST ↓</div>
+        </button>
+        <button type="button" class="stat-card gold" data-tab="balance">
+            <div class="menu-icon">💰</div><p>Total Bank Balance</p><h2>₹{{ '{:,.2f}'.format((total_balance or 0)|float) }}</h2><div class="stat-hint">VIEW LIST ↓</div>
+        </button>
+    </div>
+
+    <!-- Details panels -->
+    <section class="tab-panel" id="tab-all">
+        <div class="panel-box">
+            <div class="panel-head">
+                <h3>Total Customers<small>{{ total_users }} customer(s) with complete details</small></h3>
+                <input type="search" class="table-search" data-filter="t-all" placeholder="🔍 Search name, email, mobile…">
+            </div>
+            {{ customer_table(all_customers, 't-all') }}
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-active">
+        <div class="panel-box">
+            <div class="panel-head">
+                <h3>Active Accounts<small>{{ active_accounts }} approved account(s)</small></h3>
+                <input type="search" class="table-search" data-filter="t-active" placeholder="🔍 Search…">
+            </div>
+            {{ customer_table(active_customers, 't-active') }}
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-pending">
+        <div class="panel-box">
+            <div class="panel-head">
+                <h3>Pending Accounts<small>{{ pending_accounts }} waiting for approval</small></h3>
+                <a href="{{ url_for('admin_customers') }}" class="header-link solid">Approve / Reject →</a>
+            </div>
+            {{ customer_table(pending_customers, 't-pending') }}
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-logins">
+        <div class="panel-box">
+            <div class="panel-head">
+                <h3>Successful Logins<small>{{ total_logins }} total · latest {{ success_logins|length }} shown</small></h3>
+                <input type="search" class="table-search" data-filter="t-logins" placeholder="🔍 Search…">
+            </div>
+            <div class="table-wrapper">
+                <table id="t-logins">
+                    <thead><tr><th>#</th><th>Customer Name</th><th>Email</th><th>Mobile</th><th>Account No.</th><th>Status</th><th>Date &amp; Time</th></tr></thead>
+                    <tbody>
+                        {% for l in success_logins %}
+                        <tr>
+                            <td class="serial" data-label="#">{{ loop.index }}</td>
+                            <td class="name" data-label="Name">{{ l.full_name|upper }}</td>
+                            <td data-label="Email">{{ l.email }}</td>
+                            <td class="mono" data-label="Mobile">{{ l.mobile }}</td>
+                            <td class="mono" data-label="Account No.">{{ l.account_number or '—' }}</td>
+                            <td data-label="Status"><span class="status-badge success">SUCCESS</span></td>
+                            <td data-label="Date &amp; Time">{{ l.login_time|fdatetime }}</td>
+                        </tr>
+                        {% else %}
+                        <tr class="empty-row"><td colspan="7">No successful logins yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-balance">
+        <div class="panel-box">
+            <div class="panel-head">
+                <h3>Total Bank Balance<small>Balance of every customer account</small></h3>
+                <input type="search" class="table-search" data-filter="t-balance" placeholder="🔍 Search…">
+            </div>
+            <div class="table-wrapper">
+                <table id="t-balance">
+                    <thead><tr><th>#</th><th>Customer Name</th><th>Account No.</th><th>Card No.</th><th>Status</th><th class="num">Balance</th></tr></thead>
+                    <tbody>
+                        {% for c in all_customers|sort(attribute='balance', reverse=true) %}
+                        <tr>
+                            <td class="serial" data-label="#">{{ loop.index }}</td>
+                            <td class="name" data-label="Name">{{ c.full_name|upper }}</td>
+                            <td class="mono" data-label="Account No.">{{ c.account_number }}</td>
+                            <td class="mono" data-label="Card No.">{{ c.card_number }}</td>
+                            <td data-label="Status"><span class="status-badge {{ 'active' if c.account_status == 'ACTIVE' else 'failed' if c.account_status == 'SUSPENDED' else 'logout' if c.account_status == 'INACTIVE' else 'pending' }}">{{ c.account_status }}</span></td>
+                            <td class="num" data-label="Balance">
+                                {% if (c.balance or 0)|float > 0 %}<span class="amount-credit">₹{{ '{:,.2f}'.format(c.balance|float) }}</span>
+                                {% else %}<span class="status-badge failed">NO BALANCE · ₹0.00</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr class="empty-row"><td colspan="6">No customers yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="5" data-label="TOTAL">TOTAL (active accounts)</td><td class="num" data-label="Total">₹{{ '{:,.2f}'.format((total_balance or 0)|float) }}</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <h3 class="section-heading fly" data-from="left" style="margin-top:clamp(26px,3vw,44px)">Administration</h3>
+    <div class="quick-links" data-fly-auto>
+        <a href="{{ url_for('admin_customers') }}" class="menu-card">
+            <div class="menu-icon">👥</div>
+            <div><h3>Manage Customers</h3><p>Approve, reject and delete customer accounts.</p></div>
+            <span class="menu-arrow">→</span>
+        </a>
+        <a href="{{ url_for('login_history') }}" class="menu-card">
+            <div class="menu-icon">📊</div>
+            <div><h3>Login History</h3><p>Every login, failed attempt and logout.</p></div>
+            <span class="menu-arrow">→</span>
+        </a>
+        {% if is_main_admin %}
+        <a href="{{ url_for('sub_admins') }}" class="menu-card">
+            <div class="menu-icon">🛡</div>
+            <div><h3>Sub-Admins</h3><p>Add up to 3 sub-admins and delete them any time.</p></div>
+            <span class="menu-arrow">→</span>
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="logout-area fly" data-from="up">
+        <a href="{{ url_for('admin_logout') }}" class="logout-btn">🚪 Admin Logout</a>
+    </div>
+
+</div>
+{% endblock %}

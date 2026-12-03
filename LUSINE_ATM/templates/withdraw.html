@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Withdraw Money | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box fly" data-from="left">
+
+    <div class="brand">
+        <div class="brand-icon">📤</div>
+        <h1>WITHDRAW MONEY</h1>
+        <p>QUICK • SAFE • SECURE</p>
+    </div>
+
+    <div class="rule-box">
+        <div class="rule-title">ATM CASH RULES</div>
+        <ul>
+            <li>Minimum <b>₹100</b> &nbsp;•&nbsp; Maximum <b>₹10,000</b> per withdrawal</li>
+            <li>Cash comes in ₹100, ₹200 &amp; ₹500 notes — enter a <b>multiple of 100</b></li>
+        </ul>
+    </div>
+
+    <form method="POST" id="cash-form" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="amount">Withdrawal Amount (₹)</label>
+            <input type="text" id="amount" name="amount" placeholder="e.g. 500, 1200, 5000"
+                   inputmode="numeric" maxlength="5" autocomplete="off" autofocus required>
+            <span class="field-hint" id="amount-hint">Enter an amount from ₹100 to ₹10,000.</span>
+        </div>
+
+        <div class="chips">
+            {% for a in [100, 500, 1000, 2000, 5000, 10000] %}
+                <button type="button" class="chip" data-amount="{{ a }}">₹{{ '{:,}'.format(a) }}</button>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="primary-btn">WITHDRAW CASH →</button>
+    </form>
+
+    <a href="{{ url_for('dashboard') }}" class="secondary-btn back-btn">← Back to Dashboard</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cash.js') }}"></script>
+{% endblock %}

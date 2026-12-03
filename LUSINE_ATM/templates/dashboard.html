@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <div class="dashboard-top">
+
+        <div class="dashboard-welcome">
+            <span class="welcome-label fly" data-from="left">CUSTOMER DASHBOARD</span>
+            <h2 class="fly" data-from="left" style="--d:120ms">
+                {{ t.welcome }}<br><em>{{ (session.get('customer_name') or '')|upper }} 👋</em>
+            </h2>
+            <p class="fly" data-from="down" style="--d:240ms">{{ t.tagline }}</p>
+        </div>
+
+        <!-- Virtual ATM card -->
+        <div class="atm-card fly" data-from="right" style="--d:200ms">
+            <div class="atm-card-top"><b>LUSINE ATM</b><span>DEBIT</span></div>
+            <div class="atm-chip"></div>
+            {% if account %}
+                <div class="atm-number">•••• •••• {{ account.card_number[-4:] }}</div>
+            {% else %}
+                <div class="atm-number">•••• •••• ••••</div>
+            {% endif %}
+            <div class="atm-card-bottom">
+                <div><small>CARD HOLDER</small><strong>{{ (session.get('customer_name') or '')|upper }}</strong></div>
+                <div style="text-align:right"><small>{{ t.account_number|upper }}</small><strong>{{ session.get('account_number') }}</strong></div>
+            </div>
+        </div>
+
+    </div>
+
+    <h3 class="section-heading fly" data-from="left">{{ t.services }}</h3>
+
+    <div class="dashboard-menu" data-fly-auto>
+
+        <a href="{{ url_for('balance') }}" class="menu-card">
+            <div class="menu-icon">💰</div>
+            <h3>{{ t.balance }}</h3>
+            <p>{{ t.balance_desc }}</p>
+            <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('deposit') }}" class="menu-card">
+            <div class="menu-icon">📥</div>
+            <h3>{{ t.deposit }}</h3>
+            <p>{{ t.deposit_desc }}</p>
+            <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('withdraw') }}" class="menu-card">
+            <div class="menu-icon">📤</div>
+            <h3>{{ t.withdraw }}</h3>
+            <p>{{ t.withdraw_desc }}</p>
+            <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('statement') }}" class="menu-card">
+            <div class="menu-icon">📊</div>
+            <h3>{{ t.statement }}</h3>
+            <p>{{ t.statement_desc }}</p>
+            <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('change_pin') }}" class="menu-card">
+            <div class="menu-icon">🔐</div>
+            <h3>{{ t.change_pin }}</h3>
+            <p>{{ t.change_pin_desc }}</p>
+            <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('my_activity') }}" class="menu-card">
+            <div class="menu-icon">🕒</div>
+            <h3>{{ t.history }}</h3>
+            <p>{{ t.history_desc }}</p>
+            <span class="menu-arrow">→</span>
+        </a>
+
+    </div>
+
+    <div class="logout-area fly" data-from="up" style="--d:300ms">
+        <a href="{{ url_for('logout') }}" class="logout-btn">🚪 {{ t.logout }}</a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,501 @@
+
+CREATE DATABASE atm_management;
+
+USE atm_management;
+
+-- 1. USERS TABLE
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    date_of_birth DATE,
+    gender VARCHAR(10),            -- MALE or FEMALE (chosen once at sign-up)
+    email VARCHAR(100) NOT NULL UNIQUE,
+    mobile VARCHAR(15) NOT NULL UNIQUE,
+    address VARCHAR(255),
+    password_hash VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. BANK ACCOUNTS TABLE
+CREATE TABLE bank_accounts (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    account_number VARCHAR(20) NOT NULL UNIQUE,
+    card_number VARCHAR(20) NOT NULL UNIQUE,
+    pin_hash VARCHAR(255) NOT NULL,
+    balance DECIMAL(12,2) DEFAULT 0.00,
+    account_status VARCHAR(20) DEFAULT 'ACTIVE',
+
+    FOREIGN KEY (user_id)
+    REFERENCES users(user_id)
+);
+
+-- 3. TRANSACTIONS TABLE
+CREATE TABLE transactions (
+    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+    account_id INT NOT NULL,
+    transaction_type ENUM('DEPOSIT', 'WITHDRAWAL') NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    balance_after DECIMAL(12,2) NOT NULL,
+    transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (account_id)
+    REFERENCES bank_accounts(account_id)
+);
+
+-- DISPLAY DATABASE TABLES
+SHOW TABLES;
+
+
+USE atm_management;
+
+-- ADMIN TABLE
+CREATE TABLE admins (
+    admin_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CUSTOMER LOGIN ACTIVITY
+CREATE TABLE login_activity (
+    activity_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    login_status ENUM('SUCCESS', 'FAILED', 'LOGOUT') NOT NULL,
+    login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+SHOW TABLES;
+USE atm_management;
+
+SHOW TABLES;
+
+DESCRIBE users;
+DESCRIBE bank_accounts;
+DESCRIBE transactions;
+DESCRIBE admins;
+DESCRIBE login_activity;
+
+
+
+USE atm_management;
+UPDATE bank_accounts
+SET account_status = 'PENDING'
+WHERE account_status = 'ACTIVE'
+AND account_id > 0;
+
+-- Also add b.account_id to the SELECT query in your /admin/customers route
+SELECT u.user_id, u.full_name, u.email, u.mobile,
+       b.account_id, b.account_number, b.card_number,
+       b.balance, b.account_status
+FROM users u
+JOIN bank_accounts b ON u.user_id = b.user_id
+ORDER BY u.user_id DESC	;
+
+SELECT account_id, account_status
+FROM bank_accounts;
+
+
+
+
+USE atm_management;
+
+SHOW TABLES;
+
+DESCRIBE users;
+
+DESCRIBE bank_accounts;
+
+DESCRIBE transactions;
+
+DESCRIBE admins;
+
+SELECT
+    account_id,
+    user_id,
+    account_number,
+    card_number,
+    account_status
+FROM bank_accounts;
+USE atm_management;
+
+SELECT
+    admin_id,
+    username,
+    email,
+    created_at
+FROM admins;
+
+USE atm_management;
+
+SELECT * FROM users;
+
+SELECT
+    account_id,
+    user_id,
+    account_number,
+    card_number,
+    balance,
+    account_status
+FROM bank_accounts;
+
+SELECT * FROM transactions;
+
+SELECT * FROM admins;
+
+SELECT * FROM login_activity;
+
+DESCRIBE bank_accounts;
+
+
+
+
+USE atm_management;
+
+SELECT
+    u.user_id,
+    u.full_name,
+    u.email,
+    u.mobile,
+    b.account_number,
+    b.card_number,
+    b.account_status
+    
+FROM users u
+JOIN bank_accounts b
+ON u.user_id = b.user_id
+ORDER BY u.user_id DESC;
+
+USE atm_management;
+
+SELECT
+    u.full_name,
+    u.email,
+    b.account_number,
+    b.card_number,
+    b.account_status,
+    b.balance
+FROM users u
+JOIN bank_accounts b
+ON u.user_id = b.user_id
+ORDER BY u.user_id DESC;
+
+UPDATE bank_accounts
+SET account_status = 'ACTIVE'
+WHERE card_number = 'YOUR_12_DIGIT_CARD_NUMBER';
+
+USE atm_management;
+
+SELECT
+    user_id,
+    account_id,
+    account_number,
+    card_number,
+    account_status,
+    pin_hash
+FROM bank_accounts
+ORDER BY account_id DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- 1. Select your database and see all tables
+USE atm_management;
+
+SHOW DATABASES;
+
+SHOW TABLES;
+
+SHOW FULL TABLES;
+
+SELECT DATABASE();
+
+
+-- 2. See the structure of every table
+DESCRIBE users;
+DESCRIBE bank_accounts;
+DESCRIBE transactions;
+DESCRIBE admins;
+DESCRIBE login_activity;
+
+
+-- To see the full SQL used to create each table:
+SHOW CREATE TABLE users;
+SHOW CREATE TABLE bank_accounts;
+SHOW CREATE TABLE transactions;
+SHOW CREATE TABLE admins;
+SHOW CREATE TABLE login_activity;
+
+
+-- 3. See all customer details
+SELECT * FROM users;
+
+
+-- 4See customer details without password hashes:
+SELECT
+    user_id,
+    full_name,
+    date_of_birth,
+    email,
+    mobile,
+    address,
+    created_at
+FROM users;
+
+
+-- 4. See all bank account details
+SELECT * FROM bank_accounts;
+
+
+-- 5 See customer and account details together:
+SELECT
+    u.user_id,
+    u.full_name,
+    u.email,
+    u.mobile,
+    b.account_id,
+    b.account_number,
+    b.card_number,
+    b.balance,
+    b.account_status
+FROM users u
+JOIN bank_accounts b
+    ON u.user_id = b.user_id;
+
+
+-- 6 See all admin details
+SELECT * FROM admins;
+
+
+-- See admin details without displaying password hashes:
+SELECT
+    admin_id,
+    username,
+    email,
+    created_at
+FROM admins;
+
+
+-- 6 Update admin username, email, or password
+-- First, check the admin records:
+SELECT admin_id, username, email, created_at
+FROM admins;
+
+
+-- Update the username and email (replace the example values):
+UPDATE admins
+SET
+    username = 'new_admin',
+    email = 'admin@example.com'
+WHERE admin_id = 1;
+
+
+-- Important: Your Flask application uses generate_password_hash() and check_password_hash(). Do not save a normal-text password directly into password_hash. Generate a new hash using your Python application, then update it:
+UPDATE admins
+SET password_hash = 'PASTE_GENERATED_HASH_HERE'
+WHERE admin_id = 1;
+
+
+-- 7 See all transactions
+SELECT * FROM transactions;
+
+
+-- See transactions with customer names and account numbers:
+SELECT
+    t.transaction_id,
+    u.full_name,
+    b.account_number,
+    t.transaction_type,
+    t.amount,
+    t.balance_after,
+    t.transaction_date
+FROM transactions t
+JOIN bank_accounts b
+    ON t.account_id = b.account_id
+JOIN users u
+    ON b.user_id = u.user_id
+ORDER BY t.transaction_date DESC;
+
+
+-- 8. See login activity
+SELECT * FROM login_activity;
+
+
+-- See login history with customer names:
+SELECT
+    l.activity_id,
+    u.full_name,
+    l.login_status,
+    l.login_time
+FROM login_activity l
+LEFT JOIN users u
+    ON l.user_id = u.user_id
+ORDER BY l.login_time DESC;
+
+
+-- 9. See account approval status
+SELECT
+    account_id,
+    account_number,
+    card_number,
+    balance,
+    account_status
+FROM bank_accounts
+ORDER BY account_id;
+
+
+-- Count pending and active accounts:
+SELECT
+    account_status,
+    COUNT(*) AS total_accounts
+FROM bank_accounts
+GROUP BY account_status;
+
+
+-- 10. See complete database statistics
+SELECT
+    (SELECT COUNT(*) FROM users) AS total_customers,
+    (SELECT COUNT(*) FROM bank_accounts) AS total_accounts,
+    (SELECT COUNT(*) FROM admins) AS total_admins,
+    (SELECT COUNT(*) FROM transactions) AS total_transactions,
+    (SELECT COUNT(*) FROM login_activity) AS total_login_records;
+
+
+-- 11. See every table's row count
+SELECT
+    TABLE_NAME,
+    TABLE_ROWS
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'atm_management';
+
+
+-- Note: For InnoDB tables, TABLE_ROWS can be an estimate. Use SELECT COUNT(*) for an exact count.
+-- 12. See database relationships and foreign keys
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    CONSTRAINT_NAME,
+    REFERENCED_TABLE_NAME,
+    REFERENCED_COLUMN_NAME
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'atm_management'
+  AND REFERENCED_TABLE_NAME IS NOT NULL;
+
+-- ALREADY HAVE THE DATABASE?  (START.bat / app does this automatically, so this is optional)
+ALTER TABLE users ADD COLUMN gender VARCHAR(10) NULL;

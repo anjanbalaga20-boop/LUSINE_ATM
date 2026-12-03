@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('en') }}" class="no-js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LUSINE ATM{% endblock %}</title>
+
+    <meta name="theme-color" content="#070817">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232ee6c5'/%3E%3Ctext x='50' y='67' font-size='52' font-weight='800' text-anchor='middle' fill='white' font-family='Georgia' font-style='italic'%3EAK%3C/text%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Sora:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700;1,900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lusine.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Calm dark background: static, no lights, no shapes -->
+    <div class="ambient-background" aria-hidden="true">
+        <div class="ambient-grid"></div>
+        <div class="bg-vignette"></div>
+    </div>
+
+    <!-- Smooth fade + thin progress line when changing pages -->
+    <div class="page-curtain" aria-hidden="true"><b></b></div>
+
+    <div class="site-shell">
+
+        <header class="site-header">
+
+            <a href="{{ url_for('home') }}" class="brand-link">
+                <div class="logo-mark">AK</div>
+                <div class="brand-text">
+                    <h1>LUSINE <span>ATM</span></h1>
+                    <p>SMART ATM BANKING</p>
+                </div>
+            </a>
+
+            <div class="header-right">
+                <div class="header-badge"><span class="status-dot"></span>SECURE SYSTEM</div>
+
+                {% if session.get('user_id') %}
+                    <div class="user-chip"><i>{{ (session.get('customer_name') or 'U')[:1]|upper }}</i>{{ (session.get('customer_name') or '')|upper }}</div>
+                    <a href="{{ url_for('logout') }}" class="header-link">Logout</a>
+                {% elif session.get('admin_id') %}
+                    <div class="user-chip"><i>🛡</i>{{ session.get('admin_username') }}</div>
+                    <a href="{{ url_for('admin_logout') }}" class="header-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="header-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="header-link solid">Sign Up</a>
+                {% endif %}
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            <!-- Toast notifications -->
+            <section class="flash-container">
+                {% for category, message in messages if category not in ('insufficient', 'popup') %}
+                    <div class="alert {{ category }}">
+                        <span class="alert-icon">{% if category == 'success' %}✓{% elif category == 'error' %}!{% else %}◆{% endif %}</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </section>
+
+            <!-- Big centered INSUFFICIENT BALANCE popup -->
+            {% for category, message in messages if category == 'insufficient' %}
+                <div class="modal-backdrop" role="alertdialog" aria-modal="true">
+                    <div class="modal-card">
+                        <div class="modal-icon">🚫</div>
+                        <h2>Insufficient Balance</h2>
+                        <p>You do not have enough money in your account for this withdrawal.</p>
+                        <p class="modal-sub">Try a smaller amount, or check your balance from the dashboard.</p>
+                        <div class="modal-actions">
+                            <button type="button" class="primary-btn" data-close-modal>TRY AGAIN</button>
+                            <a href="{{ url_for('dashboard') }}" class="secondary-btn">DASHBOARD</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Big centered message pop-up (wrong amount, notes mismatch, limits ...) -->
+            {% for category, message in messages if category == 'popup' %}
+                {% set parts = message.split('|', 2) %}
+                <div class="modal-backdrop" role="alertdialog" aria-modal="true">
+                    <div class="modal-card">
+                        <div class="modal-icon">{{ parts[0] }}</div>
+                        <h2>{{ parts[1] }}</h2>
+                        <p>{{ parts[2] }}</p>
+                        <div class="modal-actions">
+                            <button type="button" class="primary-btn" data-close-modal>OK, GOT IT</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+        {% endwith %}
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-line"></div>
+            <p>© 2026 <strong>LUSINE ATM</strong> &nbsp;•&nbsp; Designed &amp; built by <span class="ak-sign">Anjan Kumar Balaga</span></p>
+            <span>Secure • Reliable • Digital</span>
+        </footer>
+
+    </div>
+
+    <noscript><style>.fly{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
+    <script src="{{ url_for('static', filename='js/bg.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

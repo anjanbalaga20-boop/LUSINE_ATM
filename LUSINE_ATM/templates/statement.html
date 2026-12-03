@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Account Statement | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box wide-box fly" data-from="down">
+
+    <div class="brand">
+        <div class="brand-icon">📄</div>
+        <h1>ACCOUNT STATEMENT</h1>
+        <p>LUSINE ATM</p>
+    </div>
+
+    <div class="table-toolbar">
+        <span>{{ transactions|length }} transaction(s)</span>
+        <div class="sort-links">
+            <a href="{{ url_for('statement', order='asc') }}"  class="{{ 'on' if order == 'asc' }}">Oldest first (1, 2, 3…)</a>
+            <a href="{{ url_for('statement', order='desc') }}" class="{{ 'on' if order == 'desc' }}">Newest first</a>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date &amp; Time</th>
+                    <th>Transaction ID</th>
+                    <th>Type</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Balance After</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tr in transactions %}
+                {% set credit = tr.transaction_type == 'DEPOSIT' %}
+                <tr>
+                    <td class="serial" data-label="#">{{ loop.index }}</td>
+                    <td data-label="Date & Time">{{ tr.transaction_date|fdatetime }}</td>
+                    <td data-label="Transaction ID">LSN-{{ '%06d'|format(tr.transaction_id) }}</td>
+                    <td data-label="Type"><span class="type-badge {{ 'credit' if credit else 'debit' }}">{{ 'DEPOSIT' if credit else 'WITHDRAWAL' }}</span></td>
+                    <td class="num {{ 'amount-credit' if credit else 'amount-debit' }}" data-label="Amount">{{ '+' if credit else '−' }}₹{{ '{:,.2f}'.format(tr.amount|float) }}</td>
+                    <td class="num" data-label="Balance After">₹{{ '{:,.2f}'.format(tr.balance_after|float) }}</td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="6">No transactions yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="primary-btn">← BACK TO DASHBOARD</a>
+</div>
+{% endblock %}

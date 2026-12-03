@@ -1,0 +1,118 @@
+LUSINE ATM  -  HOW TO GET A PERMANENT PUBLIC LINK
+==================================================
+Your project needs TWO things online:  (1) the website  and  (2) a MySQL database.
+(Last checked December 2026 - hosting companies change their free plans often,
+ so read their pricing page before you sign up.)
+
+CHOOSE ONE WAY
+  WAY A  - PythonAnywhere "Developer" plan (about 10 USD / month)
+           Easiest. Website + MySQL in ONE place. Always on. No GitHub needed.
+           (New FREE PythonAnywhere accounts no longer include MySQL.)
+  WAY B  - FREE:  GitHub + Render (website) + TiDB Cloud (free MySQL-compatible database)
+           Costs 0, link is permanent, BUT the free website "sleeps" after 15 minutes
+           without visitors. The next visitor waits about 1 minute while it wakes up.
+           Not tested by the developer of this zip - follow every step carefully.
+
+--------------------------------------------------------------------------
+BEFORE EITHER WAY  (important)
+  * Your local file ".env" has YOUR PC database password and secret key.
+    NEVER upload ".env" to GitHub / the internet. (.gitignore already blocks it.)
+  * Choose a NEW strong admin password of exactly 8 characters (example: Rk7#mP2q).
+    The default Admin@12 is public in the README.
+  * Share only a DEMO customer account (fake money) with visitors.
+
+==========================================================================
+WAY A  -  PYTHONANYWHERE DEVELOPER PLAN
+==========================================================================
+1. Go to pythonanywhere.com -> Pricing -> create an account and pick the
+   "Developer" plan. Your username becomes your link:
+        https://YOURUSERNAME.pythonanywhere.com
+2. Files tab -> "Upload a file" -> choose LUSINE_ATM.zip
+3. Consoles tab -> start a "Bash" console and type:
+        cd ~
+        unzip LUSINE_ATM.zip
+   (this creates the folder /home/YOURUSERNAME/LUSINE_ATM)
+4. Databases tab -> set a MySQL password -> create a database named  atm
+   Note the "Database host address" (looks like YOURUSERNAME.mysql.pythonanywhere-services.com)
+   Your real database name will be  YOURUSERNAME$atm
+5. Files tab -> open LUSINE_ATM -> open the file ".env" -> DELETE everything and write:
+        DB_HOST=YOURUSERNAME.mysql.pythonanywhere-services.com
+        DB_PORT=3306
+        DB_USER=YOURUSERNAME
+        DB_PASSWORD=(the MySQL password from step 4)
+        DB_NAME=YOURUSERNAME$atm
+        SECRET_KEY=(40+ random letters and numbers - mash your keyboard)
+        PRODUCTION=1
+        ADMIN_PASSWORD=(your new 8-character admin password)
+   Save.
+6. In the Bash console:
+        cd ~/LUSINE_ATM
+        pip install --user mysql-connector-python python-dotenv
+        python setup_database.py
+   You must see:  Database is ready.
+7. Web tab -> "Add a new web app" -> Next -> "Manual configuration" -> Python 3.10 or newer.
+   Source code:  /home/YOURUSERNAME/LUSINE_ATM
+   Click the "WSGI configuration file" link, DELETE everything, paste this (change YOURUSERNAME):
+        import sys
+        path = '/home/YOURUSERNAME/LUSINE_ATM'
+        if path not in sys.path:
+            sys.path.insert(0, path)
+        from wsgi import application
+   Save -> back on the Web tab press the green "Reload" button.
+8. Open  https://YOURUSERNAME.pythonanywhere.com
+   Admin login = the SAME login page: type  admin  in the card box, then your admin password.
+Problems?  Web tab -> "Error log".
+
+==========================================================================
+WAY B  -  FREE  (GitHub + TiDB Cloud + Render)
+==========================================================================
+PART 1 - Put the project on GitHub (Render reads your code from there)
+ 1. Make a free account at github.com.
+ 2. Install "GitHub Desktop" (desktop.github.com) and sign in.
+ 3. Extract LUSINE_ATM.zip to a normal folder.
+ 4. GitHub Desktop -> File -> "Add local repository" -> choose the LUSINE_ATM folder
+    (if it says "not a repository" click "create a repository").
+ 5. Look at the list of changed files: ".env" must NOT be in the list.
+    (If you see ".env" - stop, check that the file ".gitignore" exists.)
+ 6. Write a summary like "first upload" -> Commit -> "Publish repository".
+    TICK "Keep this code private". Name: LUSINE_ATM
+
+PART 2 - Free MySQL database (TiDB Cloud Starter)
+ 1. Go to tidbcloud.com and sign up (free).
+ 2. Create a "Starter" instance, choose "MySQL-compatible", pick the closest region.
+ 3. Open the instance -> "Connect". Choose connect with "General" / any client.
+    Generate / set the password. WRITE DOWN: host, port (4000), username, password.
+    (The username looks like  abc123.root )
+ 4. Database name: use the one shown (often "test") or create one named atm_management.
+
+PART 3 - The website on Render
+ 1. Go to render.com -> sign up with your GitHub account.
+ 2. New -> Web Service -> connect your private LUSINE_ATM repository.
+ 3. Fill in:
+        Name            : lusine-atm        (this becomes your link: https://lusine-atm.onrender.com)
+        Language        : Python 3
+        Build Command   : pip install -r requirements.txt && python setup_database.py
+        Start Command   : gunicorn wsgi:app
+        Instance Type   : Free
+ 4. Environment Variables -> add each one:
+        DB_HOST         = (TiDB host)
+        DB_PORT         = 4000
+        DB_USER         = (TiDB username, e.g. abc123.root)
+        DB_PASSWORD     = (TiDB password)
+        DB_NAME         = (the database name from Part 2)
+        DB_SSL_CA       = /etc/ssl/certs/ca-certificates.crt
+        SECRET_KEY      = (40+ random letters and numbers)
+        PRODUCTION      = 1
+        ADMIN_PASSWORD  = (your new 8-character admin password)
+        PYTHON_VERSION  = 3.12.8
+ 5. Click "Create Web Service". Wait for the logs to show "Database is ready." and "Your service is live".
+ 6. Open your link:  https://lusine-atm.onrender.com
+    Admin: type  admin  in the card box + your admin password.
+ If the build fails, read the red lines in the log. Usually it is a wrong DB_HOST / DB_USER / DB_PASSWORD.
+
+==========================================================================
+AFTER IT IS ONLINE
+  * Change the project later: edit locally -> GitHub Desktop Commit + Push -> Render redeploys itself
+    (Way A: upload the changed file in the Files tab, then press Reload).
+  * Free Render: first visit after idle is slow (about 1 minute). That is normal.
+  * Never share your admin password, real PINs or card numbers.

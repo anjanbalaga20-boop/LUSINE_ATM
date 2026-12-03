@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Card Created | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box card-created">
+
+    <div class="success-circle fly" data-from="zoom">✓</div>
+
+    <h1 class="fly" data-from="up" style="--d:120ms">Your ATM card is <em>ready!</em></h1>
+    <p class="fly" data-from="up" style="--d:200ms">
+        Congratulations{% if name %}, <strong>{{ name|upper }}</strong>{% endif %}! Your account has been created.
+        Use the card number below to log in once the admin approves your account.
+    </p>
+
+    <!-- BIG virtual card with the generated number -->
+    <div class="big-card fly" data-from="down" style="--d:300ms">
+        <div class="atm-card-top"><b>LUSINE ATM</b><span>DEBIT</span></div>
+        <div class="atm-chip"></div>
+        <div class="big-card-number">{{ card_number[:4] }} {{ card_number[4:8] }} {{ card_number[8:] }}</div>
+        <div class="atm-card-bottom">
+            <div><small>CARD HOLDER</small><strong>{{ (name or 'LUSINE CUSTOMER')|upper }}</strong></div>
+            <div style="text-align:right"><small>ACCOUNT</small><strong>{{ account_number }}</strong></div>
+        </div>
+    </div>
+
+    <div class="info-row fly" data-from="left" style="--d:420ms">
+        <div class="info-pill"><small>ATM CARD NUMBER</small><strong>{{ card_number }}</strong></div>
+        <div class="info-pill"><small>ACCOUNT NUMBER</small><strong>{{ account_number }}</strong></div>
+    </div>
+
+    <div class="info-row fly" data-from="right" style="--d:500ms">
+        <button type="button" class="copy-btn" data-copy="{{ card_number }}">📋 Copy card number</button>
+        <button type="button" class="copy-btn" data-copy="{{ account_number }}">📋 Copy account number</button>
+    </div>
+
+    <div class="warn-note fly" data-from="up" style="--d:580ms">
+        ⚠ Please save your card number now. Your account is <strong>pending admin approval</strong> — you can log in after it is approved.
+        Never share your PIN with anyone.
+    </div>
+
+    <a href="{{ url_for('login') }}" class="primary-btn fly" data-from="down" style="--d:640ms">GO TO LOGIN →</a>
+
+</div>
+{% endblock %}

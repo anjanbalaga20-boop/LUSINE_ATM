@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Success | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box success-page fly" data-from="zoom">
+    <div class="success-circle">✓</div>
+    <div class="brand"><h1>SUCCESS!</h1><p>YOUR REQUEST WAS COMPLETED</p></div>
+    <div class="success-message">
+        <h2>{{ message|default('Your transaction was completed successfully.') }}</h2>
+        <p>Thank you for using LUSINE ATM.</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="primary-btn">CONTINUE TO DASHBOARD →</a>
+</div>
+{% endblock %}

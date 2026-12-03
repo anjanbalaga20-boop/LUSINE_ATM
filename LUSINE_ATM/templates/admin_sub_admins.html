@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Sub-Admins | LUSINE ATM Admin{% endblock %}
+
+{% block content %}
+<div class="form-box wide-box fly" data-from="down">
+
+    <div class="brand">
+        <div class="brand-icon">🛡</div>
+        <h1>SUB-ADMINS</h1>
+        <p>ONLY THE MAIN ADMIN CAN ADD OR DELETE</p>
+    </div>
+
+    <div class="panel-head">
+        <h3>Add a Sub-Admin<small>{{ sub_count }} of {{ max_subs }} sub-admins created · {{ max_subs - sub_count }} left</small></h3>
+    </div>
+
+    {% if sub_count >= max_subs %}
+        <div class="security-note">🚫 The limit of {{ max_subs }} sub-admins is reached. Delete one below to add a new one.</div>
+    {% else %}
+    <form method="POST" action="{{ url_for('sub_admins') }}" autocomplete="off">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" placeholder="Sub-admin full name" value="{{ form.get('full_name', '') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Admin name (4 to 18 characters)" minlength="4" maxlength="18" value="{{ form.get('username', '') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="name@example.com" value="{{ form.get('email', '') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <input type="tel" id="mobile" name="mobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" value="{{ form.get('mobile', '') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Exactly 8 characters" minlength="8" maxlength="8" autocomplete="new-password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Type the password again" minlength="8" maxlength="8" autocomplete="new-password" required>
+            </div>
+
+        </div>
+        <button type="submit" class="primary-btn"><span>ADD SUB-ADMIN</span><span>＋</span></button>
+    </form>
+    {% endif %}
+
+    <div class="panel-head" style="margin-top:28px">
+        <h3>All Admins<small>1 main admin + {{ sub_count }} sub-admin(s)</small></h3>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>#</th><th>Full Name</th><th>Username</th><th>Email</th><th>Mobile</th><th>Role</th><th>Added On</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for a in admins %}
+                <tr>
+                    <td class="serial" data-label="#">{{ loop.index }}</td>
+                    <td class="name" data-label="Name">{{ a.full_name or '—' }}</td>
+                    <td class="mono" data-label="Username">{{ a.username }}</td>
+                    <td data-label="Email">{{ a.email }}</td>
+                    <td class="mono" data-label="Mobile">{{ a.mobile or '—' }}</td>
+                    <td data-label="Role"><span class="status-badge {{ 'active' if a.role == 'MAIN' else 'pending' }}">{{ 'MAIN ADMIN' if a.role == 'MAIN' else 'SUB-ADMIN' }}</span></td>
+                    <td data-label="Added On">{{ a.created_at|fdate }}</td>
+                    <td data-label="Action">
+                        {% if a.role == 'MAIN' %}
+                            <span class="status-badge logout">PROTECTED</span>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('delete_sub_admin', admin_id=a.admin_id) }}"
+                              onsubmit="return confirm('Delete sub-admin {{ a.username }}? They will not be able to log in any more.');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="delete-btn">DELETE</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="primary-btn back-btn">← BACK TO ADMIN DASHBOARD</a>
+</div>
+{% endblock %}

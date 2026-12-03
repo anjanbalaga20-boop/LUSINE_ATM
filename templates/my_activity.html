@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}My Login History | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box fly" data-from="down" style="width:min(100%,900px)">
+
+    <div class="brand">
+        <div class="brand-icon">🕒</div>
+        <h1>MY LOGIN HISTORY</h1>
+        <p>YOUR RECENT ACCOUNT ACTIVITY</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>#</th><th>Activity</th><th>Date &amp; Time</th></tr></thead>
+            <tbody>
+                {% for a in activities %}
+                <tr>
+                    <td class="serial" data-label="#">{{ loop.index }}</td>
+                    <td data-label="Activity"><span class="status-badge {{ a.login_status|lower }}">{{ a.login_status }}</span></td>
+                    <td data-label="Date & Time">{{ a.login_time|fdatetime }}</td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="3">No activity yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="primary-btn">← BACK TO DASHBOARD</a>
+</div>
+{% endblock %}

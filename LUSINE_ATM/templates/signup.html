@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-split wide-card">
+
+    <section class="auth-hero">
+        <span class="eyebrow fly" data-from="left">✦ JOIN LUSINE ATM</span>
+        <h2 class="fly" data-from="left" style="--d:120ms">Open your<br><em>account.</em></h2>
+        <p class="fly" data-from="down" style="--d:260ms">Register in a minute. After admin approval you receive your 12-digit ATM card and can start banking right away.</p>
+        <ul class="hero-features fly" data-from="left" style="--d:380ms">
+            <li>Instant 12-digit ATM card number</li>
+            <li>Your own secret 4-digit PIN</li>
+            <li>Approved by the bank admin</li>
+            <li>Open to everyone aged 18 and above</li>
+        </ul>
+    </section>
+
+    <div class="auth-card fly" data-from="right" style="--d:200ms">
+
+        <div class="login-heading">
+            <div class="login-icon">✨</div>
+            <h2>Create Account</h2>
+            <p class="subtitle">Create your secure ATM banking account.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('signup') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" placeholder="Enter your full name" autocomplete="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dob_display">Date of Birth</label>
+                    <input type="text" id="dob_display" class="date-trigger" placeholder="📅  Select date of birth" readonly autocomplete="off">
+                    <input type="hidden" id="dob_value" name="date_of_birth">
+                    <small class="field-hint" id="dob_hint">🔞 You must be 18 or older to open a bank account.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="mobile">Mobile Number</label>
+                    <input type="tel" id="mobile" name="mobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" autocomplete="tel" required>
+                </div>
+
+                <div class="form-group full">
+                    <label>Gender</label>
+                    <div class="gender-pick" role="radiogroup" aria-label="Gender">
+                        <label class="gender-opt">
+                            <input type="radio" name="gender" value="MALE" required>
+                            <span><b>♂</b> Male</span>
+                        </label>
+                        <label class="gender-opt">
+                            <input type="radio" name="gender" value="FEMALE" required>
+                            <span><b>♀</b> Female</span>
+                        </label>
+                    </div>
+                    <small class="field-hint">Please choose carefully - this is saved with your account.</small>
+                </div>
+
+                <div class="form-group full">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" placeholder="Enter your address" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pin">Create ATM PIN</label>
+                    <input type="password" id="pin" name="pin" placeholder="4-digit PIN" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="new-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_pin">Confirm ATM PIN</label>
+                    <input type="password" id="confirm_pin" name="confirm_pin" placeholder="Re-enter PIN" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="new-password" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary-btn login-submit"><span>CREATE ACCOUNT</span><span>→</span></button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account?</p>
+            <a href="{{ url_for('login') }}">Login Here</a>
+        </div>
+
+        <div class="security-note">🔐 Your banking information is secure.</div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/datepicker.js') }}"></script>
+<script>
+/* Block the form if the date of birth is missing (readonly inputs skip normal validation) */
+(function () {
+    var form = document.querySelector('form[action$="/signup"]');
+    var dob = document.getElementById("dob_value");
+    var shown = document.getElementById("dob_display");
+    var hint = document.getElementById("dob_hint");
+    if (!form || !dob) { return; }
+    form.addEventListener("submit", function (e) {
+        if (!dob.value) {
+            e.preventDefault();
+            hint.textContent = "⚠ Please select your date of birth (18 or older).";
+            hint.classList.add("bad");
+            shown.focus(); shown.click();
+        }
+    });
+})();
+</script>
+{% endblock %}

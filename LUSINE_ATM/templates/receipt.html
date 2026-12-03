@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction Receipt | LUSINE ATM{% endblock %}
+
+{% block content %}
+{% set is_deposit = transaction.transaction_type == 'DEPOSIT' %}
+<div class="form-box receipt-box fly" data-from="down">
+
+    <div class="brand">
+        <div class="brand-icon">🧾</div>
+        <h1>TRANSACTION RECEIPT</h1>
+        <p>LUSINE ATM</p>
+    </div>
+
+    <div class="receipt-status">
+        <div class="receipt-check">✓</div>
+        <h2>{{ 'Deposit' if is_deposit else 'Withdrawal' }} Completed</h2>
+        <p>Your transaction has been processed.</p>
+    </div>
+
+    <div class="receipt-amount {{ 'credit' if is_deposit else 'debit' }}">
+        {{ '+' if is_deposit else '−' }}₹{{ '{:,.2f}'.format(transaction.amount|float) }}
+    </div>
+
+    <div class="receipt-details">
+        <div class="receipt-row"><span>Account Holder</span><strong>{{ transaction.full_name|upper }}</strong></div>
+        <div class="receipt-row"><span>Account Number</span><strong>{{ transaction.account_number }}</strong></div>
+        <div class="receipt-row"><span>Transaction Type</span><strong>{{ 'Deposit (Credit)' if is_deposit else 'Withdrawal (Debit)' }}</strong></div>
+        <div class="receipt-row"><span>Amount</span><strong>₹{{ '{:,.2f}'.format(transaction.amount|float) }}</strong></div>
+        <div class="receipt-row"><span>Available Balance</span><strong>₹{{ '{:,.2f}'.format(transaction.balance_after|float) }}</strong></div>
+        <div class="receipt-row"><span>Date &amp; Time</span><strong>{{ transaction.transaction_date|fdatetime }}</strong></div>
+        <div class="receipt-row"><span>Transaction ID</span><strong>LSN-{{ '%06d'|format(transaction.transaction_id) }}</strong></div>
+        <div class="receipt-row"><span>Status</span><strong class="success-text">SUCCESS</strong></div>
+    </div>
+
+    <button type="button" class="primary-btn" onclick="window.print()">🖨 PRINT RECEIPT</button>
+    <a href="{{ url_for('dashboard') }}" class="secondary-btn back-btn">← BACK TO DASHBOARD</a>
+</div>
+{% endblock %}

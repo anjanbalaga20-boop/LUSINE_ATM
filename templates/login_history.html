@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Login History | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box wide-box fly" data-from="down">
+
+    <div class="brand">
+        <div class="brand-icon">📊</div>
+        <h1>LOGIN HISTORY</h1>
+        <p>ADMIN ACTIVITY MONITOR</p>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>Customer</th><th>Email</th><th>Login Status</th><th>Date &amp; Time</th></tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                <tr>
+                    <td data-label="Customer">{{ (activity.full_name or 'Unknown')|upper }}</td>
+                    <td data-label="Email">{{ activity.email or 'N/A' }}</td>
+                    <td data-label="Login Status"><span class="status-badge {{ activity.login_status|lower }}">{{ activity.login_status }}</span></td>
+                    <td data-label="Date & Time">{{ activity.login_time|fdatetime }}</td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="4">No login records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="primary-btn">← BACK TO DASHBOARD</a>
+</div>
+{% endblock %}

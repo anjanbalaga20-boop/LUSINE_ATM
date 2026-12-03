@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Language Selection | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box fly" data-from="zoom">
+
+    <div class="brand">
+        <div class="brand-icon">🌐</div>
+        <h1>SELECT LANGUAGE</h1>
+        <p>CHOOSE YOUR PREFERRED LANGUAGE</p>
+    </div>
+
+    <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="language-menu" data-fly-auto>
+            <button type="submit" name="language" value="en" class="language-option">English<small>ENGLISH</small></button>
+            <button type="submit" name="language" value="hi" class="language-option">हिंदी<small>HINDI</small></button>
+            <button type="submit" name="language" value="te" class="language-option">తెలుగు<small>TELUGU</small></button>
+            <button type="submit" name="language" value="ta" class="language-option">தமிழ்<small>TAMIL</small></button>
+        </div>
+    </form>
+
+    <a href="{{ url_for('dashboard') }}" class="secondary-btn back-btn">Skip →</a>
+</div>
+{% endblock %}

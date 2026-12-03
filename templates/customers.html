@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Customers | LUSINE ATM Admin{% endblock %}
+
+{% block content %}
+<div class="form-box wide-box fly" data-from="down">
+
+    <div class="brand">
+        <div class="brand-icon">👥</div>
+        <h1>CUSTOMER MANAGEMENT</h1>
+        <p>ACCOUNT MANAGEMENT PORTAL</p>
+    </div>
+
+    <div class="panel-head">
+        <h3>Pending Registrations<small>{{ pending_customers|length }} waiting for approval</small></h3>
+    </div>
+
+    <div class="table-wrapper pretty">
+        <table class="pro-table">
+            <thead>
+                <tr><th class="c-serial">#</th><th>Customer</th><th>Contact</th><th>Date of Birth</th><th>Address</th><th>Card No.</th><th>Joined</th><th class="c-act">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in pending_customers|default([]) %}
+                <tr>
+                    <td class="serial" data-label="#">{{ loop.index }}</td>
+                    <td data-label="Customer">
+                        <div class="cust-cell">
+                            <span class="avatar {{ 'f' if (c.gender or '')|upper == 'FEMALE' else 'm' if (c.gender or '')|upper == 'MALE' else '' }}">{{ (c.full_name or 'U')[:1]|upper }}</span>
+                            <div class="cust-info"><b>{{ c.full_name|upper }}</b><span class="gender-badge {{ 'f' if (c.gender or '')|upper == 'FEMALE' else 'm' if (c.gender or '')|upper == 'MALE' else '' }}">{% if (c.gender or '')|upper == 'FEMALE' %}♀ Female{% elif (c.gender or '')|upper == 'MALE' %}♂ Male{% else %}—{% endif %}</span></div>
+                        </div>
+                    </td>
+                    <td data-label="Contact">
+                        <div class="stack"><span class="line-email">{{ c.email }}</span><span class="line-mobile mono">📞 {{ c.mobile }}</span></div>
+                    </td>
+                    <td data-label="Date of Birth">{{ c.date_of_birth|fdate }}</td>
+                    <td class="addr" data-label="Address"><div class="addr-scroll" tabindex="0">{{ c.address or '—' }}</div></td>
+                    <td data-label="Card No."><span class="num-chip mono">{{ c.card_number }}</span></td>
+                    <td data-label="Joined">{{ c.created_at|fdate }}</td>
+                    <td data-label="Actions">
+                        <div class="action-buttons">
+                            <form method="POST" action="{{ url_for('approve_customer', account_id=c.account_id) }}">
+                                <button type="submit" class="approve-btn">✓ APPROVE</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('reject_customer', account_id=c.account_id) }}"
+                                  onsubmit="return confirm('Reject and permanently delete this registration?');">
+                                <button type="submit" class="reject-btn">✕ REJECT</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="8">No pending registrations.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel-head" style="margin-top:28px">
+        <h3>Approved Customers<small>{{ active_customers|length }} active account(s)</small></h3>
+        <input type="search" class="table-search" data-filter="t-approved" placeholder="🔍 Search name, email, mobile…">
+    </div>
+
+    <div class="table-wrapper pretty">
+        <table id="t-approved" class="pro-table">
+            <thead>
+                <tr><th class="c-serial">#</th><th>Customer</th><th>Contact</th><th>Date of Birth</th><th>Address</th><th>Account / Card</th><th>Status</th><th class="c-act">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for c in active_customers|default([]) %}
+                <tr>
+                    <td class="serial" data-label="#">{{ loop.index }}</td>
+                    <td data-label="Customer">
+                        <div class="cust-cell">
+                            <span class="avatar {{ 'f' if (c.gender or '')|upper == 'FEMALE' else 'm' if (c.gender or '')|upper == 'MALE' else '' }}">{{ (c.full_name or 'U')[:1]|upper }}</span>
+                            <div class="cust-info"><b>{{ c.full_name|upper }}</b><span class="gender-badge {{ 'f' if (c.gender or '')|upper == 'FEMALE' else 'm' if (c.gender or '')|upper == 'MALE' else '' }}">{% if (c.gender or '')|upper == 'FEMALE' %}♀ Female{% elif (c.gender or '')|upper == 'MALE' %}♂ Male{% else %}—{% endif %}</span></div>
+                        </div>
+                    </td>
+                    <td data-label="Contact">
+                        <div class="stack"><span class="line-email">{{ c.email }}</span><span class="line-mobile mono">📞 {{ c.mobile }}</span></div>
+                    </td>
+                    <td data-label="Date of Birth">{{ c.date_of_birth|fdate }}</td>
+                    <td class="addr" data-label="Address"><div class="addr-scroll" tabindex="0">{{ c.address or '—' }}</div></td>
+                    <td data-label="Account / Card">
+                        <div class="stack"><span class="num-chip mono" title="Account number">🏦 {{ c.account_number }}</span><span class="num-chip card mono" title="Card number">💳 {{ c.card_number }}</span></div>
+                    </td>
+                    <td data-label="Status">
+                        <form method="POST" action="{{ url_for('set_customer_status', account_id=c.account_id) }}" class="status-form">
+                            <select name="account_status" class="status-select {{ c.account_status|lower }}" title="Change account status"
+                                    onchange="this.form.submit()">
+                                {% for st in ['ACTIVE', 'SUSPENDED', 'INACTIVE'] %}
+                                <option value="{{ st }}" {% if c.account_status == st %}selected{% endif %}>{{ {'ACTIVE': '● Active', 'SUSPENDED': '❄ Suspended', 'INACTIVE': '⏸ Inactive'}[st] }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                    <td data-label="Action">
+                        <div class="act-group">
+                            <a href="{{ url_for('edit_customer', account_id=c.account_id) }}" class="act edit" title="Update customer details">
+                                <i>✏️</i><span>Update</span>
+                            </a>
+                            <form method="POST" action="{{ url_for('reset_customer_pin', account_id=c.account_id) }}"
+                                  onsubmit="return confirm('Create a NEW random PIN for this customer? The old PIN will stop working.');">
+                                <button type="submit" class="act pin" title="Reset ATM PIN"><i>🔑</i><span>New PIN</span></button>
+                            </form>
+                            <form method="POST" action="{{ url_for('delete_customer', account_id=c.account_id) }}"
+                                  onsubmit="return confirm('Permanently delete this approved customer and all associated records?');">
+                                <button type="submit" class="act del" title="Delete customer"><i>🗑</i><span>Delete</span></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="8">No approved customers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="primary-btn back-btn">← BACK TO ADMIN DASHBOARD</a>
+</div>
+{% endblock %}

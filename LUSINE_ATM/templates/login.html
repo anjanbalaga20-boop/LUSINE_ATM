@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}LUSINE ATM | Login{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-split">
+
+    <section class="auth-hero">
+        <span class="eyebrow fly" data-from="left">● AVAILABLE 24 / 7</span>
+        <h2 class="fly" data-from="left" style="--d:120ms">Banking,<br>made <em>intelligent.</em></h2>
+        <p class="fly" data-from="down" style="--d:260ms">Deposit, withdraw and track every rupee with a secure, PIN-protected virtual ATM — built for speed and safety.</p>
+        <div class="hero-stats fly" data-from="up" style="--d:380ms">
+            <div><strong>24/7</strong><span>ALWAYS ON</span></div>
+            <div><strong>4-digit</strong><span>PIN SECURED</span></div>
+            <div><strong>4</strong><span>LANGUAGES</span></div>
+        </div>
+        <ul class="hero-features fly" data-from="left" style="--d:480ms">
+            <li>PIN required for every transaction</li>
+            <li>Instant receipts &amp; full statement</li>
+            <li>English • हिंदी • తెలుగు • தமிழ்</li>
+        </ul>
+    </section>
+
+    <div class="auth-card fly" data-from="right" style="--d:200ms">
+
+        <div class="login-heading">
+            <div class="login-icon">↗</div>
+            <h2>Welcome Back</h2>
+            <p class="subtitle">One secure login for customers and administrators.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" id="login-form" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="card_number" id="id-label">ATM Card Number</label>
+                <input type="text" id="card_number" name="card_number"
+                       placeholder="12-digit card number"
+                       maxlength="12" autocomplete="off" autocapitalize="off"
+                       spellcheck="false" autofocus required>
+                <span class="field-hint" id="id-hint">Customers: enter your 12-digit card number.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="pin" id="secret-label">ATM PIN</label>
+                <div class="secret-wrap">
+                    <input type="password" id="pin" name="pin"
+                           placeholder="4-digit PIN"
+                           inputmode="numeric" maxlength="4" minlength="4"
+                           autocomplete="off" required>
+                    <button type="button" class="eye-btn" id="eye-btn" aria-label="Show or hide">👁</button>
+                </div>
+                <span class="field-hint" id="secret-hint">Your PIN has 4 digits.</span>
+            </div>
+
+            <div class="login-error" id="login-error" role="alert" hidden></div>
+
+            <button type="submit" class="primary-btn login-submit">
+                <span>LOGIN SECURELY</span><span>→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>New to LUSINE ATM?</p>
+            <a href="{{ url_for('signup') }}" class="signup-link">Create your account →</a>
+        </div>
+
+        <div class="security-note">🔒 Your connection and banking information are protected.</div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

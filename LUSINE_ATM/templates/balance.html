@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Account Balance | LUSINE ATM{% endblock %}
+
+{% block content %}
+<div class="form-box balance-page fly" data-from="left">
+
+    <div class="brand">
+        <div class="brand-icon">💰</div>
+        <h1>ACCOUNT BALANCE</h1>
+        <p>YOUR FINANCIAL OVERVIEW</p>
+    </div>
+
+    <div class="balance-display fly" data-from="zoom" style="--d:200ms">
+        <div class="balance-display-icon">💳</div>
+        <p>AVAILABLE BALANCE</p>
+        <h1>₹<span data-count="{{ balance }}" data-decimals="2">{{ '%.2f'|format(balance|float) }}</span></h1>
+        <span class="balance-status">● Account Active</span>
+    </div>
+
+    <div class="balance-details fly" data-from="right" style="--d:320ms">
+        <div class="balance-detail-item"><span>Account Number</span><strong>{{ account_number }}</strong></div>
+        <div class="balance-detail-item"><span>Account Status</span><strong>Active</strong></div>
+        <div class="balance-detail-item"><span>Currency</span><strong>INR ₹</strong></div>
+        <div class="balance-detail-item"><span>Bank</span><strong>LUSINE ATM</strong></div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="primary-btn back-btn">← BACK TO DASHBOARD</a>
+</div>
+{% endblock %}

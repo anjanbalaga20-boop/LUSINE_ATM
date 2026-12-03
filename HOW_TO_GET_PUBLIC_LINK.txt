@@ -1,0 +1,63 @@
+LUSINE ATM  -  PERMANENT PUBLIC LINK  (works on mobile + laptop, even when your PC is off)
+==========================================================================================
+We use PythonAnywhere (free account, includes MySQL). Your link will be:
+        https://YOURUSERNAME.pythonanywhere.com
+(Check pythonanywhere.com for their current free-plan rules.)
+
+STEP 1 - Make the account
+  Go to pythonanywhere.com -> Pricing & signup -> create a free "Beginner" account.
+  The username you pick becomes your link.  Choose it carefully.
+
+STEP 2 - Upload the project
+  Files tab -> Upload a file -> choose  LUSINE_ATM_ONLINE.zip
+  Then open  Consoles -> Bash  and type:
+        mkdir -p ~/lusine && cd ~/lusine && unzip ~/LUSINE_ATM_ONLINE.zip
+
+STEP 3 - Create the MySQL database
+  Databases tab -> set a MySQL password -> create a database named  atm
+  (it becomes YOURUSERNAME$atm).  Note the "Database host address",
+  it looks like  YOURUSERNAME.mysql.pythonanywhere-services.com
+
+STEP 4 - Create your settings file
+  Files tab -> lusine folder -> open ".env.example", copy everything into a NEW file called ".env"
+  and fill it like this:
+        DB_HOST=YOURUSERNAME.mysql.pythonanywhere-services.com
+        DB_PORT=3306
+        DB_USER=YOURUSERNAME
+        DB_PASSWORD=(the MySQL password from step 3)
+        DB_NAME=YOURUSERNAME$atm
+        SECRET_KEY=(type 40+ random letters and numbers)
+        PRODUCTION=1
+        ADMIN_PASSWORD=(a STRONG password for your admin login)
+
+STEP 5 - Install and create the tables  (Bash console)
+        cd ~/lusine
+        pip install --user mysql-connector-python python-dotenv
+        python setup_database.py
+  You should see "Database is ready."
+
+STEP 6 - Create the website
+  Web tab -> Add a new web app -> Next -> "Manual configuration" -> pick Python 3.10 or newer.
+  Source code:  /home/YOURUSERNAME/lusine
+  Click the WSGI configuration file link, DELETE everything in it and paste:
+
+        import sys
+        path = '/home/YOURUSERNAME/lusine'
+        if path not in sys.path:
+            sys.path.insert(0, path)
+        from wsgi import application
+
+  (replace YOURUSERNAME) -> Save -> go back to Web tab -> green "Reload" button.
+
+STEP 7 - Open your link
+  https://YOURUSERNAME.pythonanywhere.com   <- send this to anyone.
+  Admin page:  https://YOURUSERNAME.pythonanywhere.com/admin-login
+  (username: admin, password: the ADMIN_PASSWORD you set)
+
+IF SOMETHING GOES WRONG
+  Web tab -> "Error log" shows the exact reason.
+  Free accounts must press the "Run until 3 months from today" button on the Web tab now and then.
+
+SAFETY
+  - Share only a DEMO customer account (fake money) with visitors.
+  - Never share your admin password, real PINs or card numbers.
